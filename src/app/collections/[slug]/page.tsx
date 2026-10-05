@@ -284,10 +284,13 @@ export default function CollectionPage({ params }: PageProps) {
             className="relative overflow-hidden bg-neutral-900 group"
           >
             <img
-              src={`/drop one (${letter}).jpeg`}
-              alt={`BLUC FSHN Drop One ${letter}`}
-              className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
-            />
+  src={`/drop one (${letter}).jpeg`}
+  alt={`BLUC FSHN Drop One ${letter}`}
+  loading={index === 0 ? "eager" : "lazy"}
+  decoding="async"
+  className="w-full h-auto block object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+/>
+           
 
             {index === 0 && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
