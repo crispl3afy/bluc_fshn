@@ -126,6 +126,13 @@ export default function Home() {
             >
               CONTACT
             </a>
+
+            <a href="/movies" 
+            className="text-[10px] tracking-[0.22em] transition-opacity duration-300 hover:opacity-50"
+            >
+              MOVIES
+            </a>
+
           </nav>
 
           {/* MOBILE MENU BUTTON */}
@@ -169,6 +176,12 @@ export default function Home() {
             >
               CONTACT
             </a>
+            <a href="/movies" onClick={() => setShowMenu(false)}>
+               className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
+              MOVIES
+            
+          </a>
+
           </div>
         )}
 
@@ -329,6 +342,32 @@ export default function Home() {
 
                 <span className="tracking-[0.08em]">GET IN TOUCH</span>
               </span>
+            </a>
+            
+            {/* YOUTUBE*/}
+            <a
+              href="https://www.youtube.com/@BLUCFSHN"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 transition-all duration-300 hover:text-white"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 transition-all duration-300 group-hover:text-black">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                >
+                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.6 15.8V8.2l6.4 3.8-6.4 3.8Z" /> 
+                  <path d="M9.6 15.8V8.2l6.4 3.8-6.4 3.8Z" fill="currentColor" /> 
+                  </svg>
+                   </span>
+                    <span> 
+                      <span className="block text-[9px] tracking-[0.2em] text-zinc-600"> 
+                        YOUTUBE
+                         </span> 
+                         <span className="tracking-[0.08em]">@bluc_fshn</span> 
+                         </span>
+                  
             </a>
           </div>
         </div>

@@ -131,20 +131,20 @@ export default function CollectionsPage() {
         </Link>
 
         <nav className="flex items-center gap-8 text-xs tracking-[0.2em]">
-          <Link
-            href="/"
-            className="hover:opacity-60 transition-opacity"
-          >
-            HOME
-          </Link>
+  <Link
+    href="/"
+    className="hover:opacity-60 transition-opacity"
+  >
+    HOME
+  </Link>
 
-          <Link
-            href="/collections"
-            className="hover:opacity-60 transition-opacity"
-          >
-            COLLECTION
-          </Link>
-        </nav>
+  <Link
+    href="/collections"
+    className="hover:opacity-60 transition-opacity"
+  >
+    COLLECTION
+  </Link>
+</nav>
       </header>
 
       {/* PAGE TITLE */}
