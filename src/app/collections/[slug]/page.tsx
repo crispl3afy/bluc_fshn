@@ -255,33 +255,56 @@ export default function CollectionPage({ params }: PageProps) {
       {/* ===================================================
           DROP ONE
       =================================================== */}
+      {isDropOne && (
+  <>
+    <section className="px-6 md:px-10 pt-16 pb-12">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+        <div>
+          <p className="text-xs tracking-[0.3em] opacity-50 mb-5">
+            {collection.number}
+          </p>
 
-          <section className="px-6 md:px-10 pb-24">
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
-    {dropOneLetters.map((letter, index) => (
-      <div
-        key={letter}
-        className="relative overflow-hidden bg-neutral-900 group"
-      >
-        <img
+          <h1 className="text-[clamp(4rem,13vw,11rem)] leading-[0.8] tracking-[-0.06em] font-light">
+            {collection.name}
+          </h1>
+        </div>
+
+        <span className="inline-block border border-white/60 px-5 py-3 text-xs tracking-[0.3em]">
+          SOLD OUT
+        </span>
+      </div>
+    </section>
+
+    <section className="px-6 md:px-10 pb-24">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+        {dropOneLetters.map((letter, index) => (
+          <div
+            key={letter}
+            className="relative overflow-hidden bg-neutral-900 group"
+          >
+            <img
   src={`/drop one (${letter}).jpeg`}
   alt={`BLUC FSHN Drop One ${letter}`}
   loading="lazy"
   decoding="async"
   className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
 />
-        {index === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <span className="border border-white px-6 py-3 text-xs tracking-[0.35em] bg-black/45 backdrop-blur-sm">
-              SOLD OUT
-            </span>
+            
+
+            {index === 0 && (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span className="border border-white px-6 py-3 text-xs tracking-[0.35em] bg-black/45 backdrop-blur-sm">
+                  SOLD OUT
+                </span>
+              </div>
+            )}
           </div>
-        )}
+        ))}
       </div>
-    ))}
-  </div>
-</section>
-        
+    </section>
+  </>
+)}
+         
 
       {/* ===================================================
           DROP TWO
