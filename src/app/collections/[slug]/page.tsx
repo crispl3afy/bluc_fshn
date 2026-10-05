@@ -264,11 +264,12 @@ export default function CollectionPage({ params }: PageProps) {
         className="relative overflow-hidden bg-neutral-900 group"
       >
         <img
-          src={`/drop one (${letter}).jpeg`}
-          alt={`BLUC FSHN Drop One ${letter}`}
-          className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
-        />
-
+  src={`/drop one (${letter}).jpeg`}
+  alt={`BLUC FSHN Drop One ${letter}`}
+  loading="lazy"
+  decoding="async"
+  className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
+/>
         {index === 0 && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <span className="border border-white px-6 py-3 text-xs tracking-[0.35em] bg-black/45 backdrop-blur-sm">
@@ -314,10 +315,12 @@ export default function CollectionPage({ params }: PageProps) {
                   className="relative overflow-hidden bg-neutral-900 group"
                 >
                   <img
-                    src={`/drop two ${letter}.${letter === "d" || letter === "f" ? "png" : "jpeg" }`}
-                    alt={`BLUC FSHN Drop Two ${letter}`}
-                    className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
+  src={`/drop two (${letter}).jpeg`}
+  alt={`BLUC FSHN Drop Two ${letter}`}
+  loading="lazy"
+  decoding="async"
+  className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
+/>
 
                   {index === 0 && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -365,10 +368,13 @@ export default function CollectionPage({ params }: PageProps) {
                   className="relative overflow-hidden bg-neutral-900 group"
                 >
                   <img
-                    src={`/drop three ${letter}.jpeg`}
-                    alt={`BLUC FSHN Drop Three ${letter}`}
-                    className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
+  src={`/drop three ${letter}.jpeg`}
+  alt={`BLUC FSHN Drop Three ${letter}`}
+  loading="lazy"
+  decoding="async"
+  className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
+/>
+                  
 
                   {index === 0 && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
