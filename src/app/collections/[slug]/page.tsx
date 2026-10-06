@@ -724,11 +724,6 @@ export default function CollectionPage({ params }: PageProps) {
 
               </div>
 
-              <span className="inline-block border border-white/60 px-5 py-3 text-xs tracking-[0.3em]">
-
-                SOLD OUT
-
-              </span>
 
             </div>
 
