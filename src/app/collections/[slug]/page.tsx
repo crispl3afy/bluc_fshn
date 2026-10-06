@@ -1,17 +1,19 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import {
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 import Link from "next/link";
 
 type PageProps = {
-
   params: Promise<{
-
     slug: string;
-
   }>;
-
 };
 
 /* =========================================================
