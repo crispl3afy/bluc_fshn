@@ -52,17 +52,11 @@ const dropOneLetters = [
 
   "p",
 
-  "q",
-
-  "r",
 
   "w",
 
   "y",
 
-  "aa",
-
-  "ii",
 
 ];
 
@@ -123,8 +117,6 @@ const dropThreeLetters = [
   "j",
 
   "k",
-
-  "l",
 
   "m",
 
