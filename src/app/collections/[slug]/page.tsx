@@ -416,7 +416,7 @@ export default function CollectionPage({ params }: PageProps) {
   alt={`BLUC FSHN Drop One ${letter}`}
   loading={index === 0 ? "eager" : "lazy"}
   decoding="async"
-  className="w-full h-auto block"
+  className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
 />
 
                   {index === 0 && (
