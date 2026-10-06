@@ -152,38 +152,41 @@ export default function Home() {
 
         {/* MOBILE MENU */}
         {showMenu && (
-          <div className="relative z-20 mt-8 flex flex-col items-end gap-5 text-right md:hidden">
-            <a
-              href="/collections"
-              onClick={() => setShowMenu(false)}
-              className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
-            >
-              COLLECTION
-            </a>
+  <div className="relative z-20 mt-8 flex flex-col items-end gap-5 text-right md:hidden">
+    <a
+      href="/collections"
+      onClick={() => setShowMenu(false)}
+      className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
+    >
+      COLLECTION
+    </a>
 
-            <a
-              href="#about"
-              onClick={() => setShowMenu(false)}
-              className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
-            >
-              ABOUT
-            </a>
+    <a
+      href="#about"
+      onClick={() => setShowMenu(false)}
+      className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
+    >
+      ABOUT
+    </a>
 
-            <a
-              href="#contact"
-              onClick={() => setShowMenu(false)}
-              className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
-            >
-              CONTACT
-            </a>
-            <a href="/movies" onClick={() => setShowMenu(false)}>
-               className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
-              MOVIES
-            
-          </a>
+    <a
+      href="#contact"
+      onClick={() => setShowMenu(false)}
+      className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
+    >
+      CONTACT
+    </a>
 
-          </div>
-        )}
+    <a
+      href="/movies"
+      onClick={() => setShowMenu(false)}
+      className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
+    >
+      MOVIES
+    </a>
+  </div>
+)}
+       
 
         {/* BEE */}
         <div className="absolute inset-0 flex items-center justify-center">

@@ -174,12 +174,19 @@ export default function MoviesPage() {
                   >
                     {/* THUMBNAIL */}
                     <img
+
                       src={
+
                         movie.thumbnail ||
+
                         `https://img.youtube.com/vi/${movie.videoId}/maxresdefault.jpg`
+
                       }
+
                       alt={movie.title}
+
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+
                     />
 
                     {/* DARK HOVER */}
