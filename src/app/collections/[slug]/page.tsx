@@ -408,7 +408,7 @@ export default function CollectionPage({ params }: PageProps) {
                 >
 
                   <img
-                    src={`/Drop one (${letter}).jpeg`}
+                    src={`/drop one (${letter}).jpeg`}
                     alt={`BLUC FSHN Drop One ${letter}`}
                     loading={index === 0 ? "eager" : "lazy"}
                     decoding="async"
