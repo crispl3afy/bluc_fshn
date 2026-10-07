@@ -16,11 +16,7 @@ type PageProps = {
   }>;
 };
 
-/* =========================================================
-
-   DROP ONE — 18 PHOTOS
-
-========================================================= */
+/* DROP ONE — 18 PHOTOS*/
 
 const dropOneLetters = [
 
@@ -62,11 +58,7 @@ const dropOneLetters = [
 
 ];
 
-/* =========================================================
-
-   DROP TWO — a TO j
-
-========================================================= */
+/*DROP TWO — a TO j */
 
 const dropTwoLetters = [
 
@@ -92,11 +84,7 @@ const dropTwoLetters = [
 
 ];
 
-/* =========================================================
-
-   DROP THREE — a TO m
-
-========================================================= */
+/* DROP THREE — a TO m */
 
 const dropThreeLetters = [
 
@@ -124,9 +112,7 @@ const dropThreeLetters = [
 
 ];
 
-/* =========================================================
-   MONEY RAIN
-========================================================= */
+/* MONEY RAIN */
 
 const moneyPieces = Array.from({ length: 40 }, (_, index) => ({
   left: `${(index * 17) % 100}%`,
@@ -136,9 +122,7 @@ const moneyPieces = Array.from({ length: 40 }, (_, index) => ({
   rotate: `${-25 + ((index * 13) % 50)}deg`,
 }));
 
-/* =========================================================
-   COLLECTIONS
-========================================================= */
+/* COLLECTIONS */
 
 const collections = {
   "money-laundering": {
@@ -179,9 +163,7 @@ export default function CollectionPage({ params }: PageProps) {
   const isDropThree = slug === "drop-three";
   const isMoneyLaundry = slug === "money-laundering";
 
-  /* =======================================================
-     OPTIMIZED CURSOR
-     ======================================================= */
+  /*OPTIMIZED CURSOR*/
 
   useEffect(() => {
     let animationFrame = 0;
@@ -225,9 +207,7 @@ export default function CollectionPage({ params }: PageProps) {
     };
   }, []);
 
-  /* =======================================================
-     HIDE NORMAL CURSOR
-     ======================================================= */
+  /* HIDE NORMAL CURSOR */
 
   useEffect(() => {
     document.documentElement.style.cursor = "none";
@@ -239,9 +219,7 @@ export default function CollectionPage({ params }: PageProps) {
     };
   }, []);
 
-  /* =======================================================
-     COLLECTION NOT FOUND
-     ======================================================= */
+  /* COLLECTION NOT FOUND */
 
   if (!collection) {
     return (
@@ -265,9 +243,7 @@ export default function CollectionPage({ params }: PageProps) {
   return (
     <main className="relative min-h-screen bg-[#050505] text-[#f5f5f0]">
 
-      {/* ===================================================
-          CURSOR GLOW
-      =================================================== */}
+      {/* CURSOR GLOW */}
 
       <div
         ref={glowRef}
@@ -296,9 +272,7 @@ export default function CollectionPage({ params }: PageProps) {
         }
       />
 
-      {/* ===================================================
-          MONEY RAIN
-      =================================================== */}
+      {/*MONEY RAIN */}
 
       {isMoneyLaundry && (
         <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
