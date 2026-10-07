@@ -375,16 +375,19 @@ export default function CollectionPage({ params }: PageProps) {
                 >
 
                   <img
-  src={
-    letter === "a"
-      ? "/Drop one (a).jpeg"
-      : `/drop one (${letter}).jpeg`
-  }
-  alt={`BLUC FSHN Drop One ${letter}`}
-  loading={index === 0 ? "eager" : "lazy"}
-  decoding="async"
-  className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
-/>
+                    src={
+                         letter === "a"
+                         ? "/optimized/drop one (a).webp"
+                         : `/optimized/drop one (${letter}).webp`
+             }
+                     alt={`BLUC FSHN Drop One ${letter}`}
+                     loading={index === 0 ? "eager" : "lazy"}
+                     decoding="async"
+                     fetchPriority={index === 0 ? "high" : "auto"}
+                     className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+
+    
 
                   {index === 0 && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -446,15 +449,15 @@ export default function CollectionPage({ params }: PageProps) {
                 >
 
                   <img
-                    src={`/drop two ${letter}.${letter === "d" || letter === "f" ? "png" : "jpeg"}`}
-                    alt={`BLUC FSHN Drop Two ${letter}`}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    fetchPriority={
-                      index === 0 ? "high" : "auto"
-                    }
-                    className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
+                   src={`/optimized/drop two ${letter}.webp`}
+                   alt={`BLUC FSHN Drop Two ${letter}`}
+                   loading={index === 0 ? "eager" : "lazy"}
+                   decoding="async"
+                   fetchPriority={index === 0 ? "high" : "auto"}
+                   className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
                   />
+  
+                  
 
                   {index === 0 && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -516,16 +519,19 @@ export default function CollectionPage({ params }: PageProps) {
                 >
 
                   <img
-                    src={`/drop three ${letter}.jpeg`}
+                    src={
+                      letter === "f"
+                       ? "/drop three f.jpeg"
+                      : `/optimized/drop three ${letter}.webp`
+                   }
                     alt={`BLUC FSHN Drop Three ${letter}`}
                     loading={index === 0 ? "eager" : "lazy"}
                     decoding="async"
-                    fetchPriority={
-                      index === 0 ? "high" : "auto"
-                    }
+                    fetchPriority={index === 0 ? "high" : "auto"}
                     className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
                   />
 
+                  
                   {index === 0 && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
 

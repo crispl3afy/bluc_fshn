@@ -28,9 +28,7 @@ body {
   margin: 0;
 }
 
-/* =========================
-   BRAND NAME
-   ========================= */
+/* BRAND NAME */
 
 .brand-name {
   display: inline-block;
@@ -195,9 +193,7 @@ body {
   }
 }
 
-/* =========================
-   HERO
-   ========================= */
+/* HERO */
 
 .hero {
   background:
@@ -253,9 +249,7 @@ body {
   display: none;
 }
 
-/* =========================
-   HERO LOGO
-   ========================= */
+/* HERO LOGO*/
 
 .hero-logo {
   display: block;
@@ -294,9 +288,7 @@ body {
   }
 }
 
-/* =========================
-   BEE
-   ========================= */
+/* BEE */
 
 .hero-bee {
   position: absolute;
@@ -329,9 +321,7 @@ body {
   }
 }
 
-/* =========================
-   GRAIN / NOISE
-   ========================= */
+/*GRAIN / NOISE */
 
 body::after {
   content: "";
@@ -344,9 +334,7 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
 }
 
-/* =========================
-   CAN CURSOR
-   ========================= */
+/* CAN CURSOR */
 
 html,
 body {
@@ -558,9 +546,7 @@ body * {
   }
 }
 
-/* =========================
-   MONEY RAIN - COLLECTION PAGE
-   ========================= */
+/*  MONEY RAIN - COLLECTION PAGE */
 
 .money-rain-piece {
   animation-name: moneyFall;
@@ -598,9 +584,7 @@ body * {
   }
 }
 
-/* =========================
-   MONEY RAIN - COLLECTION PREVIEW
-   ========================= */
+/* MONEY RAIN - COLLECTION PREVIEW*/
 
 /*
   The preview uses TOP instead of translateY for the
@@ -652,9 +636,7 @@ body * {
   }
 }
 
-/* =========================
-   MONEY RAIN MOBILE
-   ========================= */
+/* MONEY RAIN MOBILE */
 
 @media (max-width: 768px) {
   .money-rain-piece {
