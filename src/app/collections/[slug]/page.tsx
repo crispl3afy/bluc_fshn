@@ -300,9 +300,7 @@ export default function CollectionPage({ params }: PageProps) {
         </div>
       )}
 
-      {/* ===================================================
-          CUSTOM CURSOR
-      =================================================== */}
+      {/* CUSTOM CURSOR */}
 
       <img
         ref={cursorRef}
@@ -318,9 +316,6 @@ export default function CollectionPage({ params }: PageProps) {
         }}
       />
 
-      {/* ===================================================
-          HEADER
-      =================================================== */}
 
       <header className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-10 py-6 bg-[#050505]/80 backdrop-blur-md">
 
@@ -340,9 +335,7 @@ export default function CollectionPage({ params }: PageProps) {
 
       </header>
 
-      {/* ===================================================
-          DROP ONE
-      =================================================== */}
+      {/* DROP ONE */}
 
       {isDropOne && (
         <>
@@ -413,9 +406,7 @@ export default function CollectionPage({ params }: PageProps) {
         </>
       )}
 
-      {/* ===================================================
-          DROP TWO
-      =================================================== */}
+      {/* DROP TWO */}
 
       {isDropTwo && (
         <>
@@ -485,9 +476,7 @@ export default function CollectionPage({ params }: PageProps) {
         </>
       )}
 
-      {/* ===================================================
-          DROP THREE
-      =================================================== */}
+      {/*DROP THREE */}
 
       {isDropThree && (
         <>
@@ -557,9 +546,7 @@ export default function CollectionPage({ params }: PageProps) {
         </>
       )}
 
-      {/* ===================================================
-          MONEY LAUNDRY — DROP 04
-      =================================================== */}
+      {/* MONEY LAUNDRY — DROP 04 */}
 
       {isMoneyLaundry && (
         <>
@@ -734,9 +721,7 @@ export default function CollectionPage({ params }: PageProps) {
         </>
       )}
 
-      {/* ===================================================
-          FOOTER
-      =================================================== */}
+      {/* FOOTER */}
 
       <footer className="border-t border-white/10 px-6 md:px-10 py-10 flex flex-col md:flex-row justify-between gap-4 text-xs tracking-[0.2em] opacity-50">
 
