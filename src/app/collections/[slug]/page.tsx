@@ -107,6 +107,8 @@ const dropThreeLetters = [
   "j",
 
   "k",
+  
+  "l",
 
   "m",
 

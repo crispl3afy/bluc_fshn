@@ -236,18 +236,7 @@ background: `             radial-gradient(
       />
     </div>
 
-    {/* BOTTOM INFORMATION */}
-    <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-6 sm:left-6 sm:right-6 md:bottom-10 md:left-10 md:right-10">
-      <div>
-        <p className="text-2xl font-bold sm:text-3xl md:text-4xl">
-          GET FLY.
-        </p>
-
-        <p className="mt-2 text-[10px] tracking-[0.2em] text-zinc-400 sm:text-xs sm:tracking-[0.25em]">
-          SS23
-        </p>
-      </div>
-
+     <div className="absolute bottom-6 left-5 right-5 z-20 flex justify-end sm:bottom-8 sm:left-6 sm:right-6 md:left-10 md:right-10">
       <a
         href="/collections"
         className="max-w-[150px] text-right text-[9px] tracking-[0.2em] transition-opacity duration-300 hover:opacity-50 sm:max-w-none sm:text-xs sm:tracking-[0.35em]"
@@ -256,6 +245,8 @@ background: `             radial-gradient(
       </a>
     </div>
   </section>
+
+
 
   {/* ABOUT */}
   <section
@@ -268,15 +259,12 @@ background: `             radial-gradient(
       </p>
 
       <h2 className="max-w-5xl text-[11vw] font-black leading-[0.95] tracking-[-0.04em] sm:text-5xl md:text-8xl">
-        BUILT FOR THE ONES
-        <br />
-        WHO DON&apos;T FOLLOW.
+        GET FLY
       </h2>
 
       <div className="mt-10 flex justify-end sm:mt-12">
         <p className="max-w-md text-sm leading-7 text-zinc-400">
-          BLUC FSHN is a Nairobi streetwear label built around
-          individuality, movement and the freedom to wear your own rules.
+          BLUC is here to aid Nairobi GET FLY
         </p>
       </div>
     </div>
