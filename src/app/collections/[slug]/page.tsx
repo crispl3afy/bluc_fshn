@@ -107,7 +107,7 @@ const dropThreeLetters = [
   "j",
 
   "k",
-  
+
   "l",
 
   "m",
@@ -519,19 +519,19 @@ export default function CollectionPage({ params }: PageProps) {
                   key={letter}
                   className="relative overflow-hidden bg-neutral-900 group"
                 >
-
                   <img
                     src={
-                      letter === "f"
-                       ? "/drop three f.jpeg"
-                      : `/optimized/drop three ${letter}.webp`
-                   }
+                     ["b", "c", "d", "e", "h", "i", "j", "k"].includes(letter)
+                       ? `/optimized/drop three ${letter} (2).webp`
+                       :`/optimized/drop three ${letter}.webp`
+                    }
                     alt={`BLUC FSHN Drop Three ${letter}`}
                     loading={index === 0 ? "eager" : "lazy"}
                     decoding="async"
                     fetchPriority={index === 0 ? "high" : "auto"}
                     className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]"
                   />
+
 
                   
                   {index === 0 && (
