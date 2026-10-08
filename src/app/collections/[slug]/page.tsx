@@ -580,18 +580,7 @@ export default function CollectionPage({ params }: PageProps) {
 
           {/* HERO */}
 
-          <section className="relative z-10 px-6 md:px-10 pb-16">
-
-            <img
-              src="/jacket.moneylaundering.jpeg"
-              alt="Money Laundry"
-              className="w-full h-auto block"
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-            />
-
-          </section>
+         
 
           {/* PRODUCTS */}
 
