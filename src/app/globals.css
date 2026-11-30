@@ -679,3 +679,28 @@ body * {
       rotate(calc(var(--money-rotate) + 180deg));
   }
 }
+#bluc-game,
+#bluc-game * {
+  cursor: auto !important;
+}
+
+#bluc-game canvas {
+  cursor: auto !important;
+  touch-action: pan-y !important;
+}
+
+/* Allow normal page scrolling around the game */
+
+html,
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#bluc-game {
+  touch-action: pan-y;
+}
+
+#bluc-game canvas {
+  touch-action: pan-y !important;
+}

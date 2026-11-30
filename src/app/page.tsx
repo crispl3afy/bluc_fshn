@@ -169,7 +169,14 @@ background: `             radial-gradient(
         >
           MOVIES
         </a>
+        <a
+           href="/game"
+           className="text-[10px] tracking-[0.22em] transition-opacity duration-300 hover:opacity-50"
+          >
+           GAME
+         </a>
       </nav>
+      
 
       {/* MOBILE MENU BUTTON */}
       <button
@@ -220,8 +227,17 @@ background: `             radial-gradient(
         >
           MOVIES
         </a>
+            <a
+              href="/game"
+              onClick={() => setShowMenu(false)}
+              className="text-xs tracking-[0.25em] transition-opacity duration-300 hover:opacity-50"
+            > 
+            GAME    
+     </a>
       </div>
+      
     )}
+   
 
     {/* BEE */}
     <div className="absolute inset-0 flex items-center justify-center">
