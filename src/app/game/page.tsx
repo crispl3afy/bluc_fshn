@@ -1,8 +1,19 @@
+import Link from "next/link";
 import Game from "../components/Game";
 
 export default function GamePage() {
   return (
     <main className="min-h-screen bg-[#050505] text-white px-4 py-10">
+
+      {/* Exit link (always visible) */}
+      <div className="max-w-[1000px] mx-auto mb-6">
+        <Link
+          href="/"
+          className="text-xs tracking-[0.3em] text-gray-400 hover:text-[#baff00] transition-colors"
+        >
+          ← EXIT GAME
+        </Link>
+      </div>
 
       {/* Header */}
       <div className="max-w-[1000px] mx-auto mb-8 text-center">
