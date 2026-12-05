@@ -21,6 +21,7 @@ export const MAX_NAME = 12;
 const API = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
 // Accepts either name for the key (Supabase now calls it "publishable").
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+console.log("[leaderboard] url set:", Boolean(API), "| key set:", Boolean(KEY));
 
 export const leaderboardConfigured = Boolean(API && KEY);
 
