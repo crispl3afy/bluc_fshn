@@ -772,7 +772,7 @@ export default class GameScene extends Phaser.Scene {
 
   private async refreshBoard() {
     if (!leaderboardConfigured) {
-      this.boardStatus = "LEADERBOARD NOT SET UP YET";
+      this.boardStatus = "";
       this.renderBoard();
       return;
     }
