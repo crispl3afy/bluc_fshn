@@ -197,6 +197,12 @@ export default class GameScene extends Phaser.Scene {
   private menuUI!: Phaser.GameObjects.Container;
   private overUI!: Phaser.GameObjects.Container;
   private boardUI!: Phaser.GameObjects.Container; // NEW
+  private boardOpen = false; // NEW: full-screen leaderboard is showing
+  private modalObjs: (Phaser.GameObjects.Text | Phaser.GameObjects.Rectangle)[] = [];
+  private modalDim!: Phaser.GameObjects.Rectangle;
+  private modalClose!: Phaser.GameObjects.Text;
+  private modalMsg!: Phaser.GameObjects.Text;
+  private modalRows: { left: Phaser.GameObjects.Text; right: Phaser.GameObjects.Text }[] = [];
   private boardHead!: Phaser.GameObjects.Text; // NEW
   private boardMsg!: Phaser.GameObjects.Text; // NEW
   private boardRows: { left: Phaser.GameObjects.Text; right: Phaser.GameObjects.Text }[] = []; // NEW
@@ -496,9 +502,14 @@ export default class GameScene extends Phaser.Scene {
       .setDepth(20);
 
     // NEW: leaderboard panel (top 10, two columns of 5) - shown on the start and game-over screens
-    this.boardHead = txt(W / 2, 462, "LEADERBOARD", 20, "#ffd400", 4);
+    this.boardHead = txt(W / 2, 462, "LEADERBOARD", 20, "#ffd400", 4)
+      .setDepth(25)
+      .setInteractive({ useHandCursor: true });
+    this.boardHead.on("pointerover", () => this.boardHead.setColor("#ffffff"));
+    this.boardHead.on("pointerout", () => this.boardHead.setColor("#ffd400"));
+    this.boardHead.on("pointerdown", () => this.openBoard());
     this.boardMsg = txt(W / 2, 530, "", 20, "#ffffff", 4);
-    const boardItems: Phaser.GameObjects.Text[] = [this.boardHead, this.boardMsg];
+    const boardItems: Phaser.GameObjects.Text[] = [this.boardMsg];
     for (let i = 0; i < 10; i++) {
       const x = i < 5 ? 80 : 540;
       const y = 492 + (i % 5) * 22;
@@ -508,6 +519,28 @@ export default class GameScene extends Phaser.Scene {
       boardItems.push(left, right);
     }
     this.boardUI = this.add.container(0, 0, boardItems).setDepth(21);
+
+    // NEW: full-screen leaderboard, opened by clicking the LEADERBOARD line
+    this.modalDim = this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.93).setDepth(40).setInteractive();
+    const mTitle = txt(W / 2, 58, "LEADERBOARD", 70, "#ffd400", 8).setDepth(41);
+    mTitle.setShadow(5, 5, "#e10600", 0, true, true);
+    this.modalMsg = txt(W / 2, 300, "", 28, "#ffffff", 5).setDepth(41);
+    this.modalObjs = [this.modalDim, mTitle, this.modalMsg];
+    for (let i = 0; i < 10; i++) {
+      const y = 135 + i * 38;
+      const left = txt(240, y, "", 30, "#ffffff", 5).setOrigin(0, 0.5).setDepth(41);
+      const right = txt(760, y, "", 30, "#ffffff", 5).setOrigin(1, 0.5).setDepth(41);
+      this.modalRows.push({ left, right });
+      this.modalObjs.push(left, right);
+    }
+    this.modalClose = txt(W / 2, 550, "CLOSE", 38, "#ffd400", 6)
+      .setDepth(41)
+      .setInteractive({ useHandCursor: true });
+    this.modalClose.on("pointerover", () => this.modalClose.setColor("#ffffff"));
+    this.modalClose.on("pointerout", () => this.modalClose.setColor("#ffd400"));
+    this.modalClose.on("pointerdown", () => this.closeBoard());
+    this.modalObjs.push(this.modalClose);
+    this.showModal(false);
 
     // Exit button (top-right; shown on the start and game-over screens, hidden while playing)
     this.exitBtn = txt(0, 0, "EXIT GAME", 22, "#9a9a9a", 5)
@@ -559,7 +592,8 @@ export default class GameScene extends Phaser.Scene {
       });
       // ESC leaves the game (only outside gameplay)
       kb.on("keydown-ESC", () => {
-        if (this.state !== "playing") this.exitGame();
+        if (this.boardOpen) this.closeBoard();
+        else if (this.state !== "playing") this.exitGame();
       });
       kb.on("keydown-M", () => {
         this.muted = !this.muted;
@@ -686,7 +720,10 @@ export default class GameScene extends Phaser.Scene {
     const wrap = document.createElement("div");
     wrap.style.cssText =
       "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;" +
-      `background:rgba(0,0,0,.82);font-family:${FONT};`;
+      `background:rgba(0,0,0,.82);font-family:${FONT};cursor:auto;`;
+    for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click"] as const) {
+      wrap.addEventListener(ev, (e) => e.stopPropagation());
+    }
 
     const card = document.createElement("div");
     card.style.cssText =
@@ -711,7 +748,8 @@ export default class GameScene extends Phaser.Scene {
     input.setAttribute("autocapitalize", "characters");
     input.style.cssText =
       "width:100%;box-sizing:border-box;font:28px Impact,'Arial Black',sans-serif;text-align:center;" +
-      "text-transform:uppercase;padding:10px;background:#000;color:#ffd400;border:4px solid #fff;outline:none;";
+      "text-transform:uppercase;padding:10px;background:#000;color:#ffd400;border:4px solid #fff;outline:none;" +
+      "cursor:text;caret-color:#ffd400;pointer-events:auto;user-select:text;-webkit-user-select:text;";
 
     const err = document.createElement("div");
     err.style.cssText = "min-height:22px;color:#ff5a4d;font-size:15px;margin:10px 0 6px;font-family:Arial,sans-serif;";
@@ -722,7 +760,7 @@ export default class GameScene extends Phaser.Scene {
       b.textContent = label;
       b.style.cssText =
         `font:26px Impact,'Arial Black',sans-serif;padding:8px 22px;margin:0 6px;background:${bg};color:${fg};` +
-        "border:4px solid #000;box-shadow:4px 4px 0 #e10600;cursor:pointer;";
+        "border:4px solid #000;box-shadow:4px 4px 0 #e10600;cursor:pointer;pointer-events:auto;";
       return b;
     };
 
@@ -760,6 +798,9 @@ export default class GameScene extends Phaser.Scene {
       else if (e.key === "Escape" && cancelable) close();
     });
 
+    card.addEventListener("click", (e) => {
+      if (e.target === card) input.focus();
+    });
     card.append(title, sub, input, err, row);
     wrap.appendChild(card);
     document.body.appendChild(wrap);
@@ -770,9 +811,26 @@ export default class GameScene extends Phaser.Scene {
     }, 50);
   }
 
+  private showModal(on: boolean) {
+    for (const o of this.modalObjs) o.setVisible(on);
+    for (const o of [this.modalDim, this.modalClose]) if (o.input) o.input.enabled = on;
+  }
+
+  private openBoard() {
+    if (this.state === "playing" || this.nameOpen || this.boardOpen) return;
+    this.boardOpen = true;
+    this.showModal(true);
+    void this.refreshBoard(); // fresh scores every time it opens
+  }
+
+  private closeBoard() {
+    this.boardOpen = false;
+    this.showModal(false);
+  }
+
   private async refreshBoard() {
     if (!leaderboardConfigured) {
-      this.boardStatus = "";
+      this.boardStatus = "LEADERBOARD NOT SET UP YET";
       this.renderBoard();
       return;
     }
@@ -789,20 +847,26 @@ export default class GameScene extends Phaser.Scene {
 
   private renderBoard() {
     const me = getPlayerId();
-    this.boardHead.setText(`LEADERBOARD   ·   YOUR BEST ${this.best}`);
+    this.boardHead.setText(`LEADERBOARD (CLICK TO OPEN)   ·   YOUR BEST ${this.best}`);
+    this.modalMsg.setText(this.board.length === 0 ? this.boardStatus : "");
     this.boardMsg.setText(this.board.length === 0 ? this.boardStatus : "");
     for (let i = 0; i < this.boardRows.length; i++) {
       const row = this.boardRows[i];
       const e = this.board[i];
+      const big = this.modalRows[i];
       if (!e) {
         row.left.setText("");
         row.right.setText("");
+        big.left.setText("");
+        big.right.setText("");
         continue;
       }
       const mine = e.player_id === me;
       const color = mine ? "#ffd400" : "#ffffff";
       row.left.setText(`${i + 1}. ${e.name}`).setColor(color);
       row.right.setText(String(e.score)).setColor(color);
+      big.left.setText(`${i + 1}. ${e.name}`).setColor(color);
+      big.right.setText(String(e.score)).setColor(color);
     }
     const top = this.board[0];
     this.worldText.setText(top ? `#1 ${top.name}  ${top.score}` : "");
@@ -847,7 +911,7 @@ export default class GameScene extends Phaser.Scene {
 
     // The EXIT and name buttons only exist outside gameplay, so they can't be hit by accident mid-run.
     const showBtns = s !== "playing";
-    for (const b of [this.exitBtn, this.nameBtn]) {
+    for (const b of [this.exitBtn, this.nameBtn, this.boardHead]) {
       b.setVisible(showBtns);
       if (b.input) b.input.enabled = showBtns;
     }
@@ -870,6 +934,10 @@ export default class GameScene extends Phaser.Scene {
 
   private onConfirm() {
     if (this.nameOpen) return;
+    if (this.boardOpen) {
+      this.closeBoard(); // ENTER / SPACE / UP just close the leaderboard
+      return;
+    }
     if (this.state === "menu") {
       // First time here? Ask for a leaderboard name before the first run.
       if (!this.playerName) {
