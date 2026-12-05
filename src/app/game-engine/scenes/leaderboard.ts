@@ -19,7 +19,8 @@ export const MAX_NAME = 12;
 // Next.js only exposes variables starting with NEXT_PUBLIC_, and they must be written out
 // in full like this (not looked up dynamically) so they get baked into the browser build.
 const API = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+// Accepts either name for the key (Supabase now calls it "publishable").
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 export const leaderboardConfigured = Boolean(API && KEY);
 
