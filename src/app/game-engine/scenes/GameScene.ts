@@ -1,4 +1,16 @@
 import Phaser from "phaser";
+import {
+  cleanName,
+  fetchTop,
+  getName,
+  getPlayerId,
+  leaderboardConfigured,
+  MAX_NAME,
+  MIN_NAME,
+  setName,
+  submitScore,
+  type Entry,
+} from "./leaderboard";
 
 /**
  * BLUC RUN - complete game
@@ -41,6 +53,8 @@ const CAN_SPEED = 950;
 const CAN_COOLDOWN = 0.26;
 const CAN_H = 30; // on-screen height of the thrown can
 const ZOMBIE_WALK = 30;
+const MUSIC_VOL = 0.5; // soundtrack volume while playing (0 - 1)
+const MUSIC_DUCK = 0.2; // soundtrack volume on the game-over screen
 const FONT = "Impact, 'Arial Black', sans-serif";
 
 const YELLOW = 0xffd400;
@@ -155,6 +169,17 @@ export default class GameScene extends Phaser.Scene {
   private deadAt = 0;
   private t = 0;
   private muted = false;
+  private alive = true; // false once the scene is shut down (stops late network replies touching dead objects)
+
+  // sound track
+  private music: Phaser.Sound.BaseSound | null = null;
+
+  // NEW: player name + online leaderboard
+  private playerName = "";
+  private nameOpen = false;
+  private nameOverlay: HTMLDivElement | null = null;
+  private board: Entry[] = [];
+  private boardStatus = "LOADING...";
 
   // input
   private swipeStartY: number | null = null;
@@ -166,15 +191,22 @@ export default class GameScene extends Phaser.Scene {
   // UI
   private scoreText!: Phaser.GameObjects.Text;
   private bestText!: Phaser.GameObjects.Text;
+  private worldText!: Phaser.GameObjects.Text; // NEW: "#1 NAME 1234" under BEST while playing
   private slowLabel!: Phaser.GameObjects.Text;
   private flyLabel!: Phaser.GameObjects.Text;
   private menuUI!: Phaser.GameObjects.Container;
   private overUI!: Phaser.GameObjects.Container;
+  private boardUI!: Phaser.GameObjects.Container; // NEW
+  private boardHead!: Phaser.GameObjects.Text; // NEW
+  private boardMsg!: Phaser.GameObjects.Text; // NEW
+  private boardRows: { left: Phaser.GameObjects.Text; right: Phaser.GameObjects.Text }[] = []; // NEW
+  private rankText!: Phaser.GameObjects.Text; // NEW
+  private nameBtn!: Phaser.GameObjects.Text; // NEW
   private finalScoreText!: Phaser.GameObjects.Text;
   private overBestText!: Phaser.GameObjects.Text;
   private deathReasonText!: Phaser.GameObjects.Text;
   private debugText!: Phaser.GameObjects.Text;
-  private exitBtn!: Phaser.GameObjects.Text; // NEW: exit game button
+  private exitBtn!: Phaser.GameObjects.Text;
 
   constructor() {
     super("GameScene");
@@ -189,6 +221,8 @@ export default class GameScene extends Phaser.Scene {
     });
     // Files in /public are served from the site root, so no "public" in the path.
     this.load.image("bee", "/bee.boy.png");
+    // NEW: soundtrack. The browser picks the first format it can play.
+    this.load.audio("music", ["/game_soundtrack.ogg", "/game_soundtrack.mp3"]);
   }
 
   create() {
@@ -203,6 +237,12 @@ export default class GameScene extends Phaser.Scene {
       g.destroy();
     }
 
+    this.alive = true;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.alive = false;
+      this.closeNameOverlay();
+    });
+
     this.makeTextures();
 
     this.bgGfx = this.add.graphics().setDepth(0);
@@ -215,10 +255,14 @@ export default class GameScene extends Phaser.Scene {
     this.buildPlayer();
     this.buildUI();
     this.setupInput();
+    this.setupMusic();
     this.loadBest();
+    this.playerName = getName();
+    this.refreshNameUI();
 
     this.resetWorld();
     this.setState("menu");
+    void this.refreshBoard();
   }
 
   // ------------------------------------------------------------------
@@ -386,7 +430,7 @@ export default class GameScene extends Phaser.Scene {
     this.wings = this.add.graphics();
     this.wings.setVisible(false);
 
-    // NEW: .setFlipX(true) - the original artwork faces left, so flip it to face right
+    // The original artwork faces left, so flip it to face right
     this.beeImg = this.add.image(0, 35, "bee").setOrigin(0.5, 1).setFlipX(true);
     const frame = this.textures.getFrame("bee");
     this.beeImg.setScale(BEE_HEIGHT / frame.height);
@@ -423,6 +467,7 @@ export default class GameScene extends Phaser.Scene {
     // HUD
     this.scoreText = txt(0, 0, "SCORE 0", 34, "#ffd400", 6).setOrigin(0, 0).setPosition(24, 14).setDepth(10);
     this.bestText = txt(0, 0, "BEST 0", 20, "#ffffff", 4).setOrigin(1, 0).setPosition(W - 24, 18).setDepth(10);
+    this.worldText = txt(0, 0, "", 16, "#ffd400", 4).setOrigin(1, 0).setPosition(W - 24, 46).setDepth(10);
     this.slowLabel = txt(0, 0, "SLOW DOWN", 16, "#5b8cff", 4).setOrigin(0, 0.5).setPosition(24, 78).setDepth(10);
     this.flyLabel = txt(0, 0, "GET FLY", 16, "#ffd400", 4).setOrigin(0, 0.5).setPosition(24, 104).setDepth(10);
 
@@ -443,19 +488,46 @@ export default class GameScene extends Phaser.Scene {
     this.deathReasonText = txt(W / 2, 185, "", 22, "#ffffff", 4);
     this.finalScoreText = txt(W / 2, 245, "", 52, "#ffd400", 8);
     this.overBestText = txt(W / 2, 300, "", 24, "#ffffff", 4);
+    this.rankText = txt(W / 2, 330, "", 20, "#5b8cff", 4);
     const btn2 = button(W / 2, 385, "RESTART");
     const hint2 = txt(W / 2, 438, "click anywhere or press ENTER", 16, "#ffffff", 3);
     this.overUI = this.add
-      .container(0, 0, [dim, over, this.deathReasonText, this.finalScoreText, this.overBestText, ...btn2, hint2])
+      .container(0, 0, [dim, over, this.deathReasonText, this.finalScoreText, this.overBestText, this.rankText, ...btn2, hint2])
       .setDepth(20);
 
-    // NEW: Exit button (shown on the start and game-over screens, hidden while playing)
-    this.exitBtn = txt(W / 2, 510, "EXIT GAME", 26, "#9a9a9a", 5)
+    // NEW: leaderboard panel (top 10, two columns of 5) - shown on the start and game-over screens
+    this.boardHead = txt(W / 2, 462, "LEADERBOARD", 20, "#ffd400", 4);
+    this.boardMsg = txt(W / 2, 530, "", 20, "#ffffff", 4);
+    const boardItems: Phaser.GameObjects.Text[] = [this.boardHead, this.boardMsg];
+    for (let i = 0; i < 10; i++) {
+      const x = i < 5 ? 80 : 540;
+      const y = 492 + (i % 5) * 22;
+      const left = txt(x, y, "", 18, "#ffffff", 3).setOrigin(0, 0.5);
+      const right = txt(x + 380, y, "", 18, "#ffffff", 3).setOrigin(1, 0.5);
+      this.boardRows.push({ left, right });
+      boardItems.push(left, right);
+    }
+    this.boardUI = this.add.container(0, 0, boardItems).setDepth(21);
+
+    // Exit button (top-right; shown on the start and game-over screens, hidden while playing)
+    this.exitBtn = txt(0, 0, "EXIT GAME", 22, "#9a9a9a", 5)
+      .setOrigin(1, 0)
+      .setPosition(W - 24, 16)
       .setDepth(25)
       .setInteractive({ useHandCursor: true });
     this.exitBtn.on("pointerover", () => this.exitBtn.setColor("#ffd400"));
     this.exitBtn.on("pointerout", () => this.exitBtn.setColor("#9a9a9a"));
     this.exitBtn.on("pointerdown", () => this.exitGame());
+
+    // NEW: "RIDING AS NAME - CHANGE" (top-centre, outside gameplay)
+    this.nameBtn = txt(W / 2, 28, "", 20, "#9a9a9a", 4)
+      .setDepth(25)
+      .setInteractive({ useHandCursor: true });
+    this.nameBtn.on("pointerover", () => this.nameBtn.setColor("#ffd400"));
+    this.nameBtn.on("pointerout", () => this.nameBtn.setColor("#9a9a9a"));
+    this.nameBtn.on("pointerdown", () => {
+      if (this.state !== "playing" && !this.nameOpen) this.askName(true, () => this.refreshNameUI());
+    });
 
     // Debug overlay (press D to toggle)
     this.debugText = this.add
@@ -485,12 +557,13 @@ export default class GameScene extends Phaser.Scene {
         if (e.repeat) return;
         this.onConfirm();
       });
-      // NEW: ESC leaves the game (only outside gameplay)
+      // ESC leaves the game (only outside gameplay)
       kb.on("keydown-ESC", () => {
         if (this.state !== "playing") this.exitGame();
       });
       kb.on("keydown-M", () => {
         this.muted = !this.muted;
+        this.sound.mute = this.muted; // NEW: mutes the soundtrack too
       });
       kb.on("keydown-D", () => {
         this.debugText.setVisible(!this.debugText.visible);
@@ -498,7 +571,7 @@ export default class GameScene extends Phaser.Scene {
     }
 
     // Mouse click / touch
-    // NEW: "over" lists the objects under the pointer; if it's a button (EXIT), ignore the click here.
+    // "over" lists the objects under the pointer; if it's a button (EXIT / name), ignore the click here.
     this.input.on(
       "pointerdown",
       (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -542,8 +615,26 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ==================================================================
-  // SOUND (tiny synthesised effects - no audio files needed)
+  // SOUND (soundtrack + tiny synthesised effects)
   // ==================================================================
+  private setupMusic() {
+    if (!this.cache.audio.exists("music")) return; // file missing - game still runs, just silent
+    this.music = this.sound.add("music", { loop: true, volume: MUSIC_VOL });
+  }
+
+  /** Starts the soundtrack (only called from a click/key press, so browsers allow it). */
+  private startMusic() {
+    if (!this.music) return;
+    if (!this.music.isPlaying) this.music.play();
+    this.fadeMusic(MUSIC_VOL);
+  }
+
+  private fadeMusic(volume: number) {
+    if (!this.music) return;
+    this.tweens.killTweensOf(this.music);
+    this.tweens.add({ targets: this.music, volume, duration: 400 });
+  }
+
   private sfx(freq: number, dur: number, type: OscillatorType = "square", vol = 0.06, slideTo?: number) {
     if (this.muted) return;
     try {
@@ -567,6 +658,168 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ==================================================================
+  // NAME ENTRY + LEADERBOARD
+  // ==================================================================
+  private refreshNameUI() {
+    this.nameBtn.setText(this.playerName ? `RIDING AS ${this.playerName}  ·  CHANGE` : "PICK A NAME");
+  }
+
+  private closeNameOverlay() {
+    if (this.nameOverlay) {
+      this.nameOverlay.remove();
+      this.nameOverlay = null;
+    }
+    this.nameOpen = false;
+    if (this.input && this.input.keyboard) this.input.keyboard.enabled = true;
+  }
+
+  /**
+   * Shows a small HTML pop-up asking for a leaderboard name (a real <input>, so phones get
+   * their keyboard). While it is open the game's own key handling is switched off, otherwise
+   * SPACE / UP would be swallowed while typing.
+   */
+  private askName(cancelable: boolean, done: (name: string) => void) {
+    if (this.nameOpen) return;
+    this.nameOpen = true;
+    if (this.input.keyboard) this.input.keyboard.enabled = false;
+
+    const wrap = document.createElement("div");
+    wrap.style.cssText =
+      "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;" +
+      `background:rgba(0,0,0,.82);font-family:${FONT};`;
+
+    const card = document.createElement("div");
+    card.style.cssText =
+      "background:#111;border:6px solid #ffd400;box-shadow:8px 8px 0 #e10600;padding:26px 30px;" +
+      "width:min(420px,88vw);text-align:center;color:#fff;box-sizing:border-box;";
+
+    const title = document.createElement("div");
+    title.textContent = cancelable ? "CHANGE YOUR NAME" : "PICK YOUR NAME";
+    title.style.cssText = "font-size:38px;color:#ffd400;letter-spacing:1px;";
+
+    const sub = document.createElement("div");
+    sub.textContent = "This is how you'll show up on the leaderboard.";
+    sub.style.cssText = "font-size:16px;color:#ccc;margin:8px 0 18px;font-family:Arial,sans-serif;";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = MAX_NAME;
+    input.value = this.playerName;
+    input.placeholder = "YOUR NAME";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.setAttribute("autocapitalize", "characters");
+    input.style.cssText =
+      "width:100%;box-sizing:border-box;font:28px Impact,'Arial Black',sans-serif;text-align:center;" +
+      "text-transform:uppercase;padding:10px;background:#000;color:#ffd400;border:4px solid #fff;outline:none;";
+
+    const err = document.createElement("div");
+    err.style.cssText = "min-height:22px;color:#ff5a4d;font-size:15px;margin:10px 0 6px;font-family:Arial,sans-serif;";
+
+    const mkBtn = (label: string, bg: string, fg: string) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.style.cssText =
+        `font:26px Impact,'Arial Black',sans-serif;padding:8px 22px;margin:0 6px;background:${bg};color:${fg};` +
+        "border:4px solid #000;box-shadow:4px 4px 0 #e10600;cursor:pointer;";
+      return b;
+    };
+
+    const close = () => this.closeNameOverlay();
+
+    const submit = () => {
+      const name = cleanName(input.value);
+      if (name.length < MIN_NAME) {
+        err.textContent = `Use ${MIN_NAME}-${MAX_NAME} characters: letters, numbers, space . _ -`;
+        return;
+      }
+      setName(name);
+      this.playerName = name;
+      close();
+      done(name);
+    };
+
+    const okBtn = mkBtn(cancelable ? "SAVE" : "LET'S GO", "#ffd400", "#000");
+    okBtn.addEventListener("click", submit);
+
+    const row = document.createElement("div");
+    row.appendChild(okBtn);
+    if (cancelable) {
+      const cancelBtn = mkBtn("CANCEL", "#333", "#fff");
+      cancelBtn.addEventListener("click", close);
+      row.appendChild(cancelBtn);
+    }
+
+    // Keep typing away from the game (Phaser listens on the whole window).
+    for (const ev of ["keydown", "keyup", "keypress"] as const) {
+      input.addEventListener(ev, (e) => e.stopPropagation());
+    }
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submit();
+      else if (e.key === "Escape" && cancelable) close();
+    });
+
+    card.append(title, sub, input, err, row);
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+    this.nameOverlay = wrap;
+    window.setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 50);
+  }
+
+  private async refreshBoard() {
+    if (!leaderboardConfigured) {
+      this.boardStatus = "LEADERBOARD NOT SET UP YET";
+      this.renderBoard();
+      return;
+    }
+    const rows = await fetchTop(10);
+    if (!this.alive) return;
+    if (rows) {
+      this.board = rows;
+      if (rows.length === 0) this.boardStatus = "NO SCORES YET - BE THE FIRST!";
+    } else if (this.board.length === 0) {
+      this.boardStatus = "COULDN'T LOAD SCORES";
+    }
+    this.renderBoard();
+  }
+
+  private renderBoard() {
+    const me = getPlayerId();
+    this.boardHead.setText(`LEADERBOARD   ·   YOUR BEST ${this.best}`);
+    this.boardMsg.setText(this.board.length === 0 ? this.boardStatus : "");
+    for (let i = 0; i < this.boardRows.length; i++) {
+      const row = this.boardRows[i];
+      const e = this.board[i];
+      if (!e) {
+        row.left.setText("");
+        row.right.setText("");
+        continue;
+      }
+      const mine = e.player_id === me;
+      const color = mine ? "#ffd400" : "#ffffff";
+      row.left.setText(`${i + 1}. ${e.name}`).setColor(color);
+      row.right.setText(String(e.score)).setColor(color);
+    }
+    const top = this.board[0];
+    this.worldText.setText(top ? `#1 ${top.name}  ${top.score}` : "");
+  }
+
+  /** Sends the finished run, reloads the board and shows the player's rank. */
+  private async postScore(score: number) {
+    this.rankText.setText("");
+    if (!leaderboardConfigured) return;
+    if (score > 0) await submitScore(this.playerName, score);
+    await this.refreshBoard();
+    if (!this.alive) return;
+    const idx = this.board.findIndex((e) => e.player_id === getPlayerId());
+    if (idx >= 0) this.rankText.setText(`YOU'RE #${idx + 1} ON THE LEADERBOARD`);
+  }
+
+  // ==================================================================
   // STATE HELPERS
   // ==================================================================
   private loadBest() {
@@ -582,39 +835,54 @@ export default class GameScene extends Phaser.Scene {
     this.state = s;
     this.menuUI.setVisible(s === "menu");
     this.overUI.setVisible(s === "gameover");
+    this.boardUI.setVisible(s !== "playing");
     this.scoreText.setVisible(s !== "menu");
     this.bestText.setVisible(s === "playing");
+    this.worldText.setVisible(s === "playing");
     if (s !== "playing") {
       this.slowLabel.setVisible(false);
       this.flyLabel.setVisible(false);
       this.hudGfx.clear();
     }
 
-    // NEW: the EXIT button only exists outside gameplay, so it can't be hit by accident mid-run.
-    const showExit = s !== "playing";
-    this.exitBtn.setVisible(showExit);
-    if (this.exitBtn.input) this.exitBtn.input.enabled = showExit;
+    // The EXIT and name buttons only exist outside gameplay, so they can't be hit by accident mid-run.
+    const showBtns = s !== "playing";
+    for (const b of [this.exitBtn, this.nameBtn]) {
+      b.setVisible(showBtns);
+      if (b.input) b.input.enabled = showBtns;
+    }
   }
 
-  // NEW: leaves the game page. Game.tsx supplies the real "go home" function.
+  // Leaves the game page. Game.tsx supplies the real "go home" function.
   private exitGame() {
+    this.sound.stopAll();
     const goHome = this.game.registry.get("onExit") as (() => void) | undefined;
     if (goHome) goHome();
     else window.location.assign("/");
   }
 
+  private startRun() {
+    this.resetWorld();
+    this.setState("playing");
+    this.sfx(400, 0.2, "triangle", 0.07, 800);
+    this.startMusic();
+  }
+
   private onConfirm() {
+    if (this.nameOpen) return;
     if (this.state === "menu") {
-      this.resetWorld();
-      this.setState("playing");
-      this.sfx(400, 0.2, "triangle", 0.07, 800);
+      // First time here? Ask for a leaderboard name before the first run.
+      if (!this.playerName) {
+        this.askName(false, () => {
+          this.refreshNameUI();
+          this.startRun();
+        });
+      } else {
+        this.startRun();
+      }
     } else if (this.state === "gameover") {
       // Small delay so a frantic click at the moment of death doesn't skip the screen.
-      if (this.time.now - this.deadAt > 500) {
-        this.resetWorld();
-        this.setState("playing");
-        this.sfx(400, 0.2, "triangle", 0.07, 800);
-      }
+      if (this.time.now - this.deadAt > 500) this.startRun();
     }
   }
 
@@ -949,7 +1217,8 @@ export default class GameScene extends Phaser.Scene {
     if (this.state !== "playing") return;
     this.deadAt = this.time.now;
     const score = this.currentScore();
-    if (score > this.best) {
+    const isNewBest = score > this.best; // (checked BEFORE updating best)
+    if (isNewBest) {
       this.best = score;
       try {
         window.localStorage.setItem("blucrun-best", String(score));
@@ -965,12 +1234,16 @@ export default class GameScene extends Phaser.Scene {
           : "A zombie got you!";
     this.deathReasonText.setText(msg);
     this.finalScoreText.setText(`SCORE ${score}`);
-    this.overBestText.setText(score >= this.best ? "NEW BEST!" : `BEST ${this.best}`);
+    this.overBestText.setText(isNewBest ? "NEW BEST!" : `BEST ${this.best}`);
+    this.rankText.setText("");
     this.wings.setVisible(false);
     this.setState("gameover");
+    this.renderBoard();
     this.cameras.main.shake(250, 0.012);
     this.cameras.main.flash(120, 255, 60, 60);
     this.sfx(220, 0.6, "sawtooth", 0.09, 40);
+    this.fadeMusic(MUSIC_DUCK);
+    void this.postScore(score); // NEW: send to the online leaderboard
   }
 
   private currentScore(): number {
@@ -1175,7 +1448,9 @@ export default class GameScene extends Phaser.Scene {
     else this.player.setAlpha(1);
 
     this.drawWings();
-    this.scoreText.setText(`SCORE ${this.currentScore()}`);
+    const score = this.currentScore();
+    this.scoreText.setText(`SCORE ${score}`);
+    this.bestText.setText(`BEST ${Math.max(this.best, score)}`); // NEW: high-score counter climbs live when you beat it
     this.drawHud();
   }
 
