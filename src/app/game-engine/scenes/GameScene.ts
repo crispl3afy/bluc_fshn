@@ -482,9 +482,9 @@ export default class GameScene extends Phaser.Scene {
     title.setShadow(7, 7, "#e10600", 0, true, true);
     const sub = txt(W / 2, 180, "YELLOW JACKET'S ROOFTOP SESSION  ·  BLUC FSHN", 22, "#ffffff", 4);
     const btn = button(W / 2, 265, "START");
-    const how1 = txt(600, 345, "UP = OLLIE    UP UP = KICKFLIP    SPACE = THROW CAN", 20, "#5b8cff", 4);
-    const how2 = txt(600, 375, "PHONE: SWIPE UP = JUMP (TWICE = KICKFLIP)    TAP = THROW CAN", 18, "#ffffff", 4);
-    const how3 = txt(600, 405, "FAT ZOMBIES TAKE 2 CANS  ·  GRAB SLOW DOWN & GET FLY", 18, "#ffd400", 4);
+    const how1 = txt(W / 2, 345, "UP = OLLIE    UP UP = KICKFLIP    SPACE = THROW CAN", 20, "#5b8cff", 4);
+    const how2 = txt(W / 2, 375, "PHONE: SWIPE UP = JUMP (TWICE = KICKFLIP)    TAP = THROW CAN", 18, "#ffffff", 4);
+    const how3 = txt(W / 2, 405, "FAT ZOMBIES TAKE 2 CANS  ·  GRAB SLOW DOWN & GET FLY", 18, "#ffd400", 4);
     const hint = txt(W / 2, 318, "click anywhere or press ENTER", 16, "#ffffff", 3);
     this.menuUI = this.add.container(0, 0, [title, sub, ...btn, hint, how1, how2, how3]).setDepth(20);
 
